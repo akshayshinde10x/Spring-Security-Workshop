@@ -33,8 +33,9 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated()
                 )
-                // Spring Security's default login page: GET /login shows it, POST /login checks the credentials
-                .formLogin(Customizer.withDefaults())
+                // Spring Security's default login page: GET /login shows it, POST /login checks the credentials.
+                // After login, go back to the page that was asked for - or to my profile if none.
+                .formLogin(form -> form.defaultSuccessUrl("/employees/me"))
                 // Default logout: /logout, then back to /login?logout
                 .logout(Customizer.withDefaults());
 
