@@ -30,7 +30,7 @@ public class GlobalExceptionHandler {
         return detail;
     }
 
-    // Logged in, but the role is not allowed (e.g. USER calling an ADMIN-only endpoint)
+    // Logged in, but the role is not allowed (e.g. an EMPLOYEE calling an HR-only endpoint)
     @ExceptionHandler(AccessDeniedException.class)
     public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
         ProblemDetail detail = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
