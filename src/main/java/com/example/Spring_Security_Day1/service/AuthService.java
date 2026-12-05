@@ -4,6 +4,9 @@ import com.example.Spring_Security_Day1.dto.RegisterDTO;
 import com.example.Spring_Security_Day1.entity.Users;
 import com.example.Spring_Security_Day1.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -18,6 +21,25 @@ public class AuthService implements UserDetailsService {
 
     private final UserRepository repo;
     private final PasswordEncoder encoder;
+
+    // Day-2: first ADMIN account, read from application.properties
+    @Value("${app.admin.email}")
+    private String adminEmail;
+    @Value("${app.admin.password}")
+    private String adminPassword;
+
+    // Day-2: runs once when the app has started - creates the ADMIN if it is not in the database yet
+    @EventListener(ApplicationReadyEvent.class)
+    public void createAdminIfMissing() {
+        if (!repo.existsByEmail(adminEmail)) {
+            Users admin = new Users();
+            admin.setName("Admin");
+            admin.setEmail(adminEmail);
+            admin.setPassword(encoder.encode(adminPassword));
+            admin.setRole("ADMIN");
+            repo.save(admin);
+        }
+    }
 
     public Users register(RegisterDTO register) {
         if (repo.existsByEmail(register.getEmail())) {
